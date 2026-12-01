@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>هوش فوتبال</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1220;--card:#121c30;--card2:#18243d;--line:#22304d;--tx:#e8edf6;--mut:#8b9bb8;--g:#22c55e;--y:#facc15;--r:#ef4444;--b:#38bdf8}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;line-height:1.7;padding-bottom:40px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(#0b1220,#0b1220ee);padding:10px 14px 6px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1}
+header h1 span{color:var(--g)}
+.ib{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:10px;width:38px;height:38px;font-size:17px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.dchip{flex:none;min-width:62px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;color:var(--mut)}
+.dchip b{display:block;color:var(--tx);font-size:15px}
+.dchip.on{background:var(--g);border-color:var(--g);color:#05260f}.dchip.on b{color:#05260f}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:3px 14px;font-family:inherit;font-size:13px}
+.chip.on{background:var(--b);border-color:var(--b);color:#04202e;font-weight:bold}
+.lg{margin:12px 14px 4px;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.lg img{width:20px;height:20px;object-fit:contain}
+.m{margin:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;gap:6px}
+.m:active{background:var(--card2)}
+.t{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.5px;min-width:0}
+.t span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgo{width:34px;height:34px;object-fit:contain}
+.ini{width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--b)}
+.sm .lgo{width:24px;height:24px}.tl{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.c{text-align:center}
+.c .tm{font-size:17px;font-weight:bold;direction:ltr}
+.c .sc{font-size:20px;font-weight:bold;direction:ltr}
+.st{font-size:11px;color:var(--mut)}
+.live{color:var(--r);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.35}}
+.mini{grid-column:1/-1;display:flex;gap:6px;justify-content:center;font-size:11px;color:var(--mut);border-top:1px dashed var(--line);padding-top:6px}
+.mini b{color:var(--g)}
+.empty{text-align:center;color:var(--mut);padding:50px 20px}
+.banner{margin:8px 14px;padding:8px 12px;background:#3b2a05;border:1px solid #7a5a0b;color:#fde68a;border-radius:12px;font-size:12.5px}
+.err{margin:10px 14px;padding:10px 12px;background:#3a1212;border:1px solid #7f1d1d;color:#fecaca;border-radius:12px;font-size:13px}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;display:none}
+.sheet.show{display:block}
+.top{position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.top .ttl{flex:1;font-weight:bold;font-size:14px}
+.hero{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;padding:14px 10px;background:linear-gradient(160deg,#16294a,#0f1a30)}
+.hero .lgo{width:54px;height:54px}.hero .ini{width:54px;height:54px;font-size:20px}
+.tabs{display:flex;overflow-x:auto;background:var(--bg);position:sticky;top:53px;z-index:4;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:10px 14px;background:none;border:none;border-bottom:3px solid transparent;color:var(--mut);font-family:inherit;font-size:13.5px}
+.tab.on{color:var(--g);border-color:var(--g);font-weight:bold}
+.pane{padding:10px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--b)}
+.pbar{display:flex;height:30px;border-radius:9px;overflow:hidden;font-size:12px;font-weight:bold;direction:rtl}
+.pbar div{display:flex;align-items:center;justify-content:center;color:#04120a}
+.pl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip{background:var(--card2);border-radius:12px;padding:9px 10px}
+.tip small{display:block;color:var(--mut);font-size:11.5px}
+.tip b{font-size:14.5px}
+.tip.g b{color:var(--g)}.tip.y b{color:var(--y)}.tip.b b{color:var(--b)}
+.row{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;text-align:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row:last-child{border:none}.row span:nth-child(2){color:var(--mut);font-size:12px}
+.fm{display:flex;gap:4px;justify-content:center}
+.fm i{width:22px;height:22px;border-radius:6px;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;color:#06120a;font-weight:bold}
+.fm .W{background:var(--g)}.fm .D{background:#94a3b8}.fm .L{background:var(--r);color:#fff}
+.pitch{background:linear-gradient(#14532d,#166534);border-radius:14px;padding:12px 4px;margin-bottom:10px;border:2px solid #1f7a42}
+.prow{display:flex;justify-content:space-around;margin:12px 0}
+.pp{width:62px;text-align:center;font-size:10.5px;line-height:1.3}
+.pp .n{width:30px;height:30px;border-radius:50%;background:#fff;color:#0b3d1d;margin:0 auto 2px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.pp.out .n{background:var(--r);color:#fff}.pp.sub .n{background:var(--y)}
+.pp .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;direction:ltr}
+.inj{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.inj:last-child{border:none}
+.inj img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--card2)}
+.bd{font-size:11px;padding:1px 8px;border-radius:8px;background:#3a1212;color:#fca5a5}
+.bd.s{background:#3b2a05;color:#fde68a}
+.note{font-size:11.5px;color:var(--mut);text-align:center;padding:6px 14px 20px}
+.load{text-align:center;padding:40px;color:var(--mut)}
+.sp{display:inline-block;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+input.k{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px;font-size:14px;direction:ltr;font-family:monospace}
+.btn{background:var(--g);color:#05260f;border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:bold;margin-top:8px}
+.btn.o{background:var(--card2);color:var(--tx)}
+p{margin:0 0 8px}
+.m{position:relative}
+.bell{position:absolute;top:0;left:0;background:none;border:none;font-size:15px;line-height:1;padding:7px 9px;filter:grayscale(1);opacity:.4}
+.bell.on{filter:none;opacity:1}
+.bellb.on{background:#3b2a05;border-color:#7a5a0b}
+.nb{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--r);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
+#toasts{position:fixed;top:8px;left:10px;right:10px;z-index:100;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.toast{pointer-events:auto;background:#1d2b49;border:1px solid #35507f;border-radius:12px;padding:9px 12px;box-shadow:0 6px 20px #0008;transform:translateY(-140%);opacity:0;transition:.35s;white-space:pre-line;font-size:13px}
+.toast.go{transform:none;opacity:1}
+.toast b{display:block;color:#fff}.toast span{color:#b6c4de;font-size:12.5px}
+.fa{margin:8px 14px 0}.fa button{width:100%;background:var(--card);border:1px dashed var(--b);color:var(--b);border-radius:12px;padding:8px;font-family:inherit;font-size:13px}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.opt input{width:22px;height:22px;accent-color:var(--g)}
+select.sel{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:inherit}
+.evr{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.evr:last-child{border:none}
+.emin{text-align:center;color:var(--mut);font-size:12px;direction:ltr}
+.eh{text-align:left}.ea{text-align:right}
+.ev{display:inline-flex;gap:6px;align-items:center;font-size:13px;text-align:right}
+.ev small{display:block;color:var(--mut);font-size:11px}
+.ev.sb{opacity:.7}.ei{font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚽ هوش <span>فوتبال</span></h1>
+  <button class="ib" id="bNot" title="اعلان‌ها" style="position:relative">🔔<span id="nbadge" class="nb"></span></button>
+  <button class="ib" id="bRef" title="بروزرسانی">⟳</button>
+  <button class="ib" id="bSet" title="تنظیمات">⚙</button>
+</header>
+<div class="scroll" id="dates"></div>
+<div class="scroll" id="chips"></div>
+<div id="demoBanner"></div>
+<div id="list"></div>
+<div class="note">تحلیل‌ها آماری هستند و تضمینی برای نتیجه نیستند. این اپ فقط برای اطلاعات و سرگرمی است.</div>
+
+<div class="sheet" id="detail"></div>
+<div class="sheet" id="settings"></div>
+<div class="sheet" id="notif"></div>
+<div id="toasts"></div>
+<script>
+/* ===== تنظیمات و ثابت‌ها ===== */
+const BASE='https://v3.football.api-sports.io'; // اگر بعداً سرور واسط ساختی فقط همین آدرس را عوض کن
+const LEAGUES={2:{n:'لیگ قهرمانان اروپا',g:'eur',o:1},3:{n:'لیگ اروپا',g:'eur',o:2},848:{n:'لیگ کنفرانس اروپا',g:'eur',o:3},17:{n:'لیگ قهرمانان آسیا',g:'asia',o:4},39:{n:'لیگ برتر انگلیس',g:'eng',o:10},140:{n:'لالیگا اسپانیا',g:'esp',o:11},135:{n:'سری‌آ ایتالیا',g:'ita',o:12},78:{n:'بوندسلیگا آلمان',g:'ger',o:13},61:{n:'لوشامپیونه فرانسه',g:'fra',o:14},290:{n:'لیگ برتر خلیج فارس ایران',g:'irn',o:15}};
+const NATIONAL={1:'جام جهانی',4:'یورو',5:'لیگ ملت‌های اروپا',6:'جام ملت‌های آفریقا',7:'جام ملت‌های آسیا',9:'کوپا آمریکا',10:'بازی‌های دوستانه ملی',29:'مقدماتی جام جهانی (آفریقا)',30:'مقدماتی جام جهانی (آسیا)',31:'مقدماتی جام جهانی (کونکاکاف)',32:'مقدماتی جام جهانی (اروپا)',33:'مقدماتی جام جهانی (اقیانوسیه)',34:'مقدماتی جام جهانی (آمریکای جنوبی)',960:'مقدماتی یورو'};
+const FILTERS=[['all','همه'],['eur','جام‌های اروپا'],['asia','لیگ قهرمانان آسیا'],['eng','انگلیس'],['esp','اسپانیا'],['ita','ایتالیا'],['ger','آلمان'],['fra','فرانسه'],['irn','ایران'],['nat','تیم‌های ملی']];
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const fx1=(n,d=1)=>fa((Math.round(n*10**d)/10**d).toFixed(d).replace(/\.0+$/,'')).replace('.','٫');
+/* تشخیص رقابت‌های پشتیبانی‌شده (با شناسه و با نام، برای اطمینان) */
+function trk(f){
+  const id=f.league.id,nm=f.league.name||'';
+  if(LEAGUES[id])return LEAGUES[id];
+  if(NATIONAL[id])return{n:NATIONAL[id],g:'nat',o:50};
+  if(/women|youth|\bu-?\d\d\b/i.test(nm))return null;
+  if(/AFC Champions League (Two|2)|AFC Cup/i.test(nm))return{n:'لیگ قهرمانان ۲ آسیا',g:'asia',o:5};
+  if(/AFC Champions League/i.test(nm))return LEAGUES[17];
+  if(/UEFA Champions League/i.test(nm))return LEAGUES[2];
+  if(/UEFA Europa League/i.test(nm))return LEAGUES[3];
+  if(/Conference League/i.test(nm))return LEAGUES[848];
+  return null;
+}
+let state={date:null,filter:'all',matches:[],err:null};
+const isDemo=()=>!localStorage.getItem('fb_key');
+
+/* ===== تاریخ ===== */
+const tehranDate=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran'}).format(d);
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const pDate=(s,o)=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',o).format(new Date(s+'T12:00:00Z'));
+const pTime=iso=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).format(new Date(iso));
+
+/* ===== ارتباط با API با کش ===== */
+function prune(){Object.keys(localStorage).filter(k=>k[0]=='c'&&k[1]==':'||k[0]=='D'&&k[1]==':').forEach(k=>localStorage.removeItem(k))}
+async function api(path,params={},ttl=300){
+  const qs=new URLSearchParams(params).toString(),ck='c:'+path+'?'+qs;
+  if(ttl>0){try{const c=JSON.parse(localStorage.getItem(ck));if(c&&Date.now()-c.t<ttl*1000)return c.d}catch(e){}}
+  let r;
+  try{r=await fetch(BASE+path+'?'+qs,{headers:{'x-apisports-key':localStorage.getItem('fb_key')}})}
+  catch(e){throw new Error('اتصال اینترنت یا دسترسی به سرور داده برقرار نیست.')}
+  const rem=r.headers.get('x-ratelimit-requests-remaining');if(rem)localStorage.setItem('fb_rem',rem);
+  const j=await r.json();
+  const er=j.errors,has=er&&(Array.isArray(er)?er.length:Object.keys(er).length);
+  if(has){const m=Object.values(er).join(' | ');
+    if(/plan|season/i.test(m))throw new Error('پلن فعلی کلیدت به این فصل/اطلاعات دسترسی ندارد (پلن رایگان فقط فصل‌های قدیمی را می‌دهد). برای داده‌ی روز، پلن Pro لازم است.');
+    if(/limit|request/i.test(m))throw new Error('سهمیه‌ی روزانه‌ی درخواست‌های کلیدت تمام شده است.');
+    if(/token|key/i.test(m))throw new Error('کلید API نامعتبر است. از بخش تنظیمات دوباره وارد کن.');
+    throw new Error(m)}
+  if(ttl>0){try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),d:j.response}))}catch(e){prune()}}
+  return j.response;
+}
+const safe=p=>p.then(d=>({ok:1,d}),e=>({ok:0,d:null,e:e.message}));
+
+/* ===== ریاضیات مدل پیش‌بینی ===== */
+const fact=n=>n<2?1:n*fact(n-1);
+const pois=(l,k)=>Math.exp(-l)*Math.pow(l,k)/fact(k);
+function grid(lh,la,M=9){const g=[];for(let i=0;i<=M;i++){g[i]=[];for(let j=0;j<=M;j++)g[i][j]=pois(lh,i)*pois(la,j)}return g}
+function outcome(lh,la){
+  const g=grid(lh,la);let H=0,D=0,A=0,o25=0,o15=0,bt=0,sc=[];
+  g.forEach((r,i)=>r.forEach((p,j)=>{if(i>j)H+=p;else if(i==j)D+=p;else A+=p;if(i+j>2)o25+=p;if(i+j>1)o15+=p;if(i&&j)bt+=p;sc.push([i+'-'+j,p])}));
+  const t=H+D+A;sc.sort((a,b)=>b[1]-a[1]);
+  return{H:H/t,D:D/t,A:A/t,o25,o15,bt,sc:sc.slice(0,3)}
+}
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const stat=(f,tid,type)=>{const s=(f.statistics||[]).find(x=>x.team.id==tid);if(!s)return null;const v=(s.statistics.find(x=>x.type==type)||{}).value;if(v==null)return null;return typeof v=='string'?parseFloat(v):v};
+
+/* پروفایل یک تیم از روی آخرین بازی‌هایش */
+function profile(tid,fixtures){
+  const L=fixtures.filter(f=>f.goals.home!=null).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const o={n:L.length,gf:null,ga:null,cf:null,ca:null,yc:null,matchYC:null,sot:null,poss:null,fouls:null,form:[],btts:null,o25:null,cs:null,L};
+  if(!L.length)return o;
+  const gf=[],ga=[],cf=[],ca=[],yc=[],myc=[],sot=[],pos=[],fl=[];
+  L.forEach(f=>{
+    const home=f.teams.home.id==tid,opp=home?f.teams.away.id:f.teams.home.id;
+    const a=home?f.goals.home:f.goals.away,b=home?f.goals.away:f.goals.home;
+    gf.push(a);ga.push(b);o.form.push(a>b?'W':a==b?'D':'L');
+    cf.push(stat(f,tid,'Corner Kicks'));ca.push(stat(f,opp,'Corner Kicks'));
+    const y1=stat(f,tid,'Yellow Cards'),y2=stat(f,opp,'Yellow Cards');yc.push(y1);if(y1!=null&&y2!=null)myc.push(y1+y2);
+    sot.push(stat(f,tid,'Shots on Goal'));pos.push(stat(f,tid,'Ball Possession'));fl.push(stat(f,tid,'Fouls'));
+  });
+  Object.assign(o,{gf:avg(gf),ga:avg(ga),cf:avg(cf),ca:avg(ca),yc:avg(yc),matchYC:avg(myc),sot:avg(sot),poss:avg(pos),fouls:avg(fl)});
+  o.btts=gf.filter((x,i)=>x>0&&ga[i]>0).length/gf.length;
+  o.o25=gf.filter((x,i)=>x+ga[i]>2).length/gf.length;
+  o.cs=ga.filter(x=>x==0).length/gf.length;
+  return o;
+}
+
+/* پیش‌بینی نهایی: ترکیب مدل پواسون + پیش‌بینی خود API */
+function predict(h,a,ap){
+  const pc=s=>s?parseInt(String(s).replace('%',''))/100:null;
+  const P=ap&&ap.predictions&&ap.predictions.percent;
+  let lh,la,src='مدل آماری';
+  if(h.gf!=null&&a.gf!=null){lh=(h.gf+a.ga)/2*1.1;la=(a.gf+h.ga)/2*0.92}
+  else{lh=1.45;la=1.15;src='میانگین کلی (داده‌ی کم)'}
+  lh=Math.min(Math.max(lh,0.3),4);la=Math.min(Math.max(la,0.3),4);
+  const m=outcome(lh,la);
+  let H=m.H,D=m.D,A=m.A;
+  if(P&&pc(P.home)!=null){const w=h.gf!=null?0.4:0.8;H=H*(1-w)+pc(P.home)*w;D=D*(1-w)+pc(P.draw)*w;A=A*(1-w)+pc(P.away)*w;const t=H+D+A;H/=t;D/=t;A/=t;src+=' + پیش‌بینی API'}
+  const cH=h.cf!=null&&a.ca!=null?(h.cf+a.ca)/2:null,cA=a.cf!=null&&h.ca!=null?(a.cf+h.ca)/2:null;
+  const cTot=cH!=null&&cA!=null?cH+cA:null;
+  const yTot=h.yc!=null&&a.yc!=null?avg([h.yc+a.yc,h.matchYC,a.matchYC]):null;
+  const line=x=>Math.floor(x-0.5)+0.5;
+  const conf=Math.round(Math.min(95,35+Math.max(H,D,A)*60*(Math.min(h.n,a.n)>=5?1:0.8)));
+  return{H,D,A,lh,la,m,cH,cA,cTot,cLine:cTot!=null?line(cTot):null,yTot,yLine:yTot!=null?line(yTot):null,src,conf,adv:ap&&ap.predictions&&ap.predictions.advice}
+}
+/* ===== بارگذاری اطلاعات یک بازی ===== */
+const pl=p=>({id:p.id,name:p.name,number:p.number,pos:p.pos,grid:p.grid});
+const slim=f=>({id:f.fixture.id,date:f.fixture.date,teams:{home:{id:f.teams.home.id,name:f.teams.home.name},away:{id:f.teams.away.id,name:f.teams.away.name}},goals:f.goals,statistics:f.statistics||[],
+  lineups:(f.lineups||[]).map(l=>({team:{id:l.team.id},formation:l.formation,startXI:l.startXI.map(x=>pl(x.player)),substitutes:l.substitutes.map(x=>pl(x.player))}))});
+
+function buildLineup(tid,prof,injIds,off){
+  if(off){const l=off.find(x=>x.team.id==tid);if(l&&l.startXI&&l.startXI.length)return{official:true,formation:l.formation,xi:l.startXI.map(x=>pl(x.player||x))}}
+  const L=prof.L.find(f=>(f.lineups||[]).some(l=>l.team.id==tid));
+  if(!L)return null;
+  const l=L.lineups.find(l=>l.team.id==tid),used=new Set(l.startXI.map(p=>p.id));
+  const bench=l.substitutes.filter(p=>!injIds.has(p.id));
+  const xi=l.startXI.map(p=>{
+    if(!injIds.has(p.id))return{...p};
+    const k=bench.findIndex(b=>b.pos==p.pos&&!used.has(b.id));
+    if(k>=0){const r={...bench[k],grid:p.grid,sub:true,rep:p.name};used.add(r.id);bench.splice(k,1);return r}
+    return{...p,out:true}});
+  return{official:false,formation:l.formation,xi};
+}
+
+async function loadDetail(fx){
+  if(isDemo())return demoDetail(fx);
+  const id=fx.fixture.id,H=fx.teams.home.id,A=fx.teams.away.id;
+  const ck='D:'+id;
+  try{const c=JSON.parse(localStorage.getItem(ck));if(c&&Date.now()-c.t<c.ttl*1000)return c.d}catch(e){}
+  const soon=fx.fixture.status.short=='NS'&&(new Date(fx.fixture.date)-Date.now())<2.5*3600e3;
+  const [pr,inj,lin,h2,hl,al,evr]=await Promise.all([
+    safe(api('/predictions',{fixture:id},21600)),safe(api('/injuries',{fixture:id},14400)),
+    safe(api('/fixtures/lineups',{fixture:id},soon?600:3600)),
+    safe(api('/fixtures/headtohead',{h2h:H+'-'+A,last:6},86400)),
+    safe(api('/fixtures',{team:H,last:8},21600)),safe(api('/fixtures',{team:A,last:8},21600)),fx.fixture.status.short=='NS'?Promise.resolve({ok:1,d:null}):safe(api('/fixtures',{id},LIVE.includes(fx.fixture.status.short)?45:3600))]);
+  const errs=[pr,inj,lin,h2,hl,al,evr].filter(x=>!x.ok).map(x=>x.e);
+  if(!hl.ok&&!al.ok&&!pr.ok)throw new Error(errs[0]||'داده‌ای دریافت نشد');
+  const base=[...(hl.d||[]),...(al.d||[])];
+  const ids=[...new Set(base.map(f=>f.fixture.id))].slice(0,20);
+  const map={};
+  if(ids.length){const det=await safe(api('/fixtures',{ids:ids.join('-')},0));
+    if(det.ok)det.d.forEach(f=>map[f.fixture.id]=slim(f));else errs.push(det.e)}
+  const get=l=>(l||[]).map(f=>map[f.fixture.id]||slim(f));
+  const h=profile(H,get(hl.d)),a=profile(A,get(al.d));
+  const injList=(inj.d||[]).map(x=>({tid:x.team.id,id:x.player.id,name:x.player.name,photo:x.player.photo,type:x.player.type,reason:x.player.reason}));
+  const ids2=new Set(injList.map(x=>x.id));
+  const ap=pr.d&&pr.d[0];
+  const d={fx,h:{...h,L:[]},a:{...a,L:[]},p:predict(h,a,ap),inj:injList,
+    lu:{home:buildLineup(H,h,ids2,lin.d),away:buildLineup(A,a,ids2,lin.d)},
+    h2h:(h2.d||[]).map(f=>({date:f.fixture.date,hn:f.teams.home.name,an:f.teams.away.name,hl:f.teams.home.logo,al:f.teams.away.logo,hid:f.teams.home.id,gh:f.goals.home,ga:f.goals.away})),
+    ev:(evr.d&&evr.d[0]&&evr.d[0].events)||[],errs:[...new Set(errs)],ap:ap?{advice:ap.predictions.advice,comp:ap.comparison}:null};
+  try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),ttl:soon?600:10800,d}))}catch(e){prune()}
+  return d;
+}
+
+/* ===== متن تحلیل فارسی ===== */
+function analysis(d){
+  const {fx,h,a,p,inj,h2h}=d,hn=fx.teams.home.name,an=fx.teams.away.name,out=[];
+  const cnt=(f,k)=>f.filter(x=>x==k).length;
+  const fm=(n,o)=>o.n?`${n} در ${fa(o.n)} بازی اخیر ${fa(cnt(o.form,'W'))} برد، ${fa(cnt(o.form,'D'))} مساوی و ${fa(cnt(o.form,'L'))} باخت داشته و به‌طور میانگین ${fx1(o.gf)} گل زده و ${fx1(o.ga)} گل خورده است.`:`از ${n} داده‌ی کافی از بازی‌های اخیر در دسترس نیست.`;
+  out.push(['فرم تیم‌ها',fm(hn,h)+' '+fm(an,a)]);
+  if(h.gf!=null&&a.gf!=null){
+    const att=h.gf>a.gf+0.25?hn:a.gf>h.gf+0.25?an:null,def=h.ga<a.ga-0.25?hn:a.ga<h.ga-0.25?an:null;
+    out.push(['حمله و دفاع',(att?`خط حمله‌ی ${att} در بازی‌های اخیر کارآمدتر بوده`:'قدرت حمله‌ی دو تیم نزدیک به هم است')+'، '+(def?`و دفاع ${def} مطمئن‌تر عمل کرده است.`:'و استحکام دفاعی هر دو تیم تقریباً برابر است.')+` احتمال دیدن هر دو گل ${fa(Math.round(p.m.bt*100))}٪ و احتمال بیش از ۲.۵ گل ${fa(Math.round(p.m.o25*100))}٪ برآورد می‌شود.`])}
+  if(p.cTot!=null)out.push(['کرنر',`با توجه به آمار کرنر دو تیم، مجموع کرنرهای این بازی حدود ${fx1(p.cTot)} برآورد می‌شود (${hn}: ${fx1(p.cH)} و ${an}: ${fx1(p.cA)}).`]);
+  if(p.yTot!=null)out.push(['کارت',`میانگین کارت زرد در بازی‌های اخیر این دو تیم نشان می‌دهد در این مسابقه حدود ${fx1(p.yTot)} کارت زرد دیده می‌شود. ${h.fouls!=null&&a.fouls!=null?`میانگین خطاها: ${hn} ${fx1(h.fouls)} و ${an} ${fx1(a.fouls)} در هر بازی.`:''}`]);
+  if(h2h.length){let hw=0,aw=0,dr=0,g=0;h2h.forEach(m=>{const ho=m.hid==fx.teams.home.id,x=ho?m.gh:m.ga,y=ho?m.ga:m.gh;g+=m.gh+m.ga;if(x>y)hw++;else if(x<y)aw++;else dr++});
+    out.push(['سوابق رودررو',`در ${fa(h2h.length)} دیدار اخیر: ${hn} ${fa(hw)} برد، ${an} ${fa(aw)} برد و ${fa(dr)} مساوی؛ میانگین ${fx1(g/h2h.length)} گل در هر بازی.`])}
+  const hi=inj.filter(x=>x.tid==fx.teams.home.id),ai=inj.filter(x=>x.tid==fx.teams.away.id);
+  const nm=l=>l.slice(0,3).map(x=>x.name).join('، ');
+  out.push(['غایبان',inj.length?`${hn}: ${hi.length?fa(hi.length)+' غایب ('+nm(hi)+')':'بدون غایب ثبت‌شده'}. ${an}: ${ai.length?fa(ai.length)+' غایب ('+nm(ai)+')':'بدون غایب ثبت‌شده'}.`:'غایب یا مصدوم مهمی برای این بازی ثبت نشده است.']);
+  const top=p.H>=p.A&&p.H>=p.D?hn:p.A>p.H&&p.A>=p.D?an:null,mx=Math.max(p.H,p.D,p.A);
+  out.push(['جمع‌بندی',top?`${top} با ${fa(Math.round(mx*100))}٪ شانس برد، فیورت این بازی است و محتمل‌ترین نتیجه ${fa(p.m.sc[0][0].replace('-',' - '))} است.`:`بازی بسیار نزدیک است و مساوی با ${fa(Math.round(p.D*100))}٪ محتمل‌ترین نتیجه‌ی کلی است.`]);
+  return out;
+}
+
+/* ===== حالت نمایشی (بدون کلید API) ===== */
+function rng(seed){let s=seed%2147483647;return()=>(s=s*48271%2147483647)/2147483647}
+function demoMatches(date){
+  const T=(id,n)=>({id,name:n,logo:''}),mk=(id,lg,lgn,h,a,t,st,gh,ga,r)=>({fixture:{id:id+Number(date.slice(5).replace('-','')),date:date+'T'+t+':00+03:30',status:{short:st,elapsed:st=='NS'?null:67}},league:{id:lg,name:lgn,logo:'',season:2026,round:r},teams:{home:T(id*10+1,h),away:T(id*10+2,a)},goals:{home:gh,away:ga},demo:1});
+  return[mk(1,39,'Premier League','آرسنال','لیورپول','19:30','NS',null,null,'Round 14'),mk(2,140,'La Liga','رئال مادرید','بارسلونا','22:30','NS',null,null,'Round 14'),
+    mk(3,135,'Serie A','اینتر','ناپولی','17:00','FT',2,1,'Round 14'),mk(4,78,'Bundesliga','بایرن مونیخ','دورتموند','20:30','NS',null,null,'Round 12'),
+    mk(5,61,'Ligue 1','پاری‌سن‌ژرمن','مارسی','23:00','NS',null,null,'Round 13'),mk(6,290,'Persian Gulf Pro League','پرسپولیس','استقلال','18:00','NS',null,null,'Week 10'),
+    mk(7,32,'World Cup Qualifiers','ایران','ازبکستان','21:00','NS',null,null,'Group A'),
+    mk(8,2,'UEFA Champions League','رئال مادرید','منچسترسیتی','22:00','NS',null,null,'League Stage'),mk(9,2,'UEFA Champions League','بایرن مونیخ','اینتر','22:00','NS',null,null,'League Stage'),
+    mk(10,3,'UEFA Europa League','رم','لیون','19:45','NS',null,null,'League Stage'),mk(11,848,'UEFA Europa Conference League','فیورنتینا','اولمپیاکوس','19:45','NS',null,null,'League Stage'),
+    mk(12,17,'AFC Champions League Elite','الهلال','سپاهان','20:30','NS',null,null,'League Stage'),mk(13,17,'AFC Champions League Elite','النصر','تراکتور','18:30','NS',null,null,'League Stage'),
+    mk(14,39,'Premier League','چلسی','تاتنهام','18:00','2H',1,1,'Round 14')]
+}
+function demoDetail(fx){
+  const R=rng(fx.fixture.id*7919),H=fx.teams.home,A=fx.teams.away;
+  const names=['Alves','Silva','Costa','Rossi','Kane','Mendes','Torres','Neri','Haas','Diaz','Lopes','Park','Reza','Ali','Omar'];
+  const mkTeam=(t,str)=>{const L=[];for(let i=0;i<8;i++){const gf=Math.round(R()*2.4*str),ga=Math.round(R()*2.2/str),opp=900+i;
+    const stt=(id,c,y,s,po,fo)=>({team:{id},statistics:[{type:'Corner Kicks',value:c},{type:'Yellow Cards',value:y},{type:'Shots on Goal',value:s},{type:'Ball Possession',value:po+'%'},{type:'Fouls',value:fo}]});
+    const xi=[...Array(11)].map((_,k)=>({id:t.id*100+k,name:names[(k+i)%names.length]+' '+(k+1),number:k+1,pos:k==0?'G':k<5?'D':k<8?'M':'F',grid:k==0?'1:1':k<5?'2:'+k:k<8?'3:'+(k-4):'4:'+(k-7)}));
+    L.push({id:t.id*100+i,date:new Date(Date.now()-(i+1)*6*864e5).toISOString(),teams:{home:{id:t.id,name:t.name},away:{id:opp,name:'حریف'}},goals:{home:gf,away:ga},
+      statistics:[stt(t.id,Math.round(3+R()*6*str),Math.round(1+R()*3),Math.round(2+R()*5*str),Math.round(40+R()*20),Math.round(9+R()*8)),stt(opp,Math.round(2+R()*6),Math.round(1+R()*3),3,45,11)],
+      lineups:[{team:{id:t.id},formation:'4-3-3',startXI:xi,substitutes:[{id:t.id*100+50,name:'Bench GK',number:12,pos:'G'},{id:t.id*100+51,name:'Bench D',number:15,pos:'D'},{id:t.id*100+52,name:'Bench M',number:18,pos:'M'},{id:t.id*100+53,name:'Bench F',number:20,pos:'F'}]}]})}
+    return L};
+  const h=profile(H.id,mkTeam(H,1.15)),a=profile(A.id,mkTeam(A,1.0));
+  const inj=[{tid:H.id,id:H.id*100+4,name:'Park 5',photo:'',type:'Missing Fixture',reason:'آسیب همسترینگ'},{tid:A.id,id:A.id*100+9,name:'Lopes 10',photo:'',type:'Missing Fixture',reason:'آسیب زانو'},{tid:A.id,id:A.id*100+2,name:'Neri 3',photo:'',type:'Suspended',reason:'محرومیت کارت'}];
+  const ids=new Set(inj.map(x=>x.id));
+  return{fx,h:{...h,L:[]},a:{...a,L:[]},p:predict(h,a,null),inj,lu:{home:buildLineup(H.id,h,ids,null),away:buildLineup(A.id,a,ids,null)},
+    h2h:[...Array(5)].map((_,i)=>({date:new Date(Date.now()-(i+1)*200*864e5).toISOString(),hn:i%2?A.name:H.name,an:i%2?H.name:A.name,hid:i%2?A.id:H.id,gh:Math.round(R()*3),ga:Math.round(R()*2)})),errs:[],ap:null,ev:demoEvents(fx),demo:1};
+}
+/* ===== نام فارسی تیم‌های پرطرفدار (بقیه با نام اصلی نمایش داده می‌شوند) ===== */
+const FA={'Persepolis':'پرسپولیس','Esteghlal':'استقلال','Sepahan':'سپاهان','Tractor':'تراکتور','Tractor Sazi':'تراکتور','Foolad':'فولاد','Gol Gohar':'گل‌گهر','Malavan':'ملوان','Nassaji':'نساجی','Zob Ahan':'ذوب‌آهن','Aluminium Arak':'آلومینیوم اراک','Havadar':'هوادار','Mes Rafsanjan':'مس رفسنجان','Chadormalou':'چادرملو','Shams Azar':'شمس‌آذر','Paykan':'پیکان','Esteghlal Khuzestan':'استقلال خوزستان','Fajr Sepasi':'فجر شیراز','Iran':'ایران','Uzbekistan':'ازبکستان','Japan':'ژاپن','South Korea':'کره جنوبی','Iraq':'عراق','Saudi Arabia':'عربستان','Qatar':'قطر','UAE':'امارات','Australia':'استرالیا','Brazil':'برزیل','Argentina':'آرژانتین','France':'فرانسه','Germany':'آلمان','Spain':'اسپانیا','Italy':'ایتالیا','England':'انگلیس','Portugal':'پرتغال','Netherlands':'هلند','Belgium':'بلژیک','Croatia':'کرواسی','Turkey':'ترکیه','Manchester United':'منچستریونایتد','Manchester City':'منچسترسیتی','Liverpool':'لیورپول','Arsenal':'آرسنال','Chelsea':'چلسی','Tottenham':'تاتنهام','Newcastle':'نیوکاسل','Real Madrid':'رئال مادرید','Barcelona':'بارسلونا','Atletico Madrid':'اتلتیکو مادرید','Sevilla':'سویا','Juventus':'یوونتوس','AC Milan':'میلان','Inter':'اینتر','Napoli':'ناپولی','Roma':'رم','Lazio':'لاتزیو','Bayern Munich':'بایرن مونیخ','Borussia Dortmund':'دورتموند','Bayer Leverkusen':'لورکوزن','RB Leipzig':'لایپزیش','Paris Saint Germain':'پاری‌سن‌ژرمن','Marseille':'مارسی','Lyon':'لیون','Monaco':'موناکو'};
+const tn=n=>FA[n]||n;
+
+/* آیکون تیم: لوگوی واقعی از API؛ اگر نبود یا بارگذاری نشد، نشان (سپر) رنگی ساخته می‌شود */
+function crest(n){
+  n=String(n||'?').trim();let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
+  const lat=/^[A-Za-z]/.test(n),t=lat?n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||n[0]:tn(n)[0];
+  const c1='hsl('+(h%360)+',60%,42%)',c2='hsl('+((h+40)%360)+',65%,28%)';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 44"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M20 2 36 7v14c0 10-7 17-16 21C11 38 4 31 4 21V7z" fill="url(#g)" stroke="#fff" stroke-width="2"/><text x="20" y="27" font-size="${t.length>1?15:19}" font-family="sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">${t}</text></svg>`;
+  return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+const logo=(u,n)=>`<img class="lgo" src="${u||crest(n)}" data-n="${String(n).replace(/"/g,'&quot;')}" alt="" loading="lazy" onerror="this.onerror=null;this.src=crest(this.dataset.n)">`;
+const lgName=f=>(trk(f)||{n:f.league.name}).n;
+const grp=f=>(trk(f)||{g:'nat'}).g;
+
+/* ===== لیست بازی‌ها ===== */
+function drawDates(){
+  const t=tehranDate();let h='';
+  for(let i=-3;i<=5;i++){const d=addDays(t,i);
+    h+=`<div class="dchip ${d==state.date?'on':''}" data-d="${d}"><small>${i==0?'امروز':i==1?'فردا':i==-1?'دیروز':pDate(d,{weekday:'short'})}</small><b>${pDate(d,{day:'numeric',month:'short'})}</b></div>`}
+  $('#dates').innerHTML=h;
+  $('#dates').querySelectorAll('.dchip').forEach(e=>e.onclick=()=>{state.date=e.dataset.d;drawDates();loadList()});
+  const on=$('#dates .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function drawChips(){
+  $('#chips').innerHTML=FILTERS.map(([k,n])=>`<button class="chip ${k==state.filter?'on':''}" data-k="${k}">${n}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(e=>e.onclick=()=>{state.filter=e.dataset.k;drawChips();drawList()});
+}
+async function loadList(){
+  $('#list').innerHTML='<div class="load"><div class="sp"></div><p>در حال دریافت بازی‌ها…</p></div>';
+  $('#demoBanner').innerHTML=isDemo()?'<div class="banner">🧪 حالت نمایشی: داده‌ها ساختگی‌اند. برای داده‌ی واقعی از ⚙ تنظیمات کلید API-Football را وارد کن.</div>':'';
+  try{
+    if(isDemo())state.matches=demoMatches(state.date);
+    else{const all=await api('/fixtures',{date:state.date,timezone:'Asia/Tehran'},state.date==tehranDate()?120:900);
+      state.matches=all.filter(f=>trk(f))}
+    state.err=null;
+  }catch(e){state.matches=[];state.err=e.message}
+  drawList();
+}
+function center(f){
+  const s=f.fixture.status.short,g=f.goals;
+  if(s=='NS'||s=='TBD')return`<div class="tm">${pTime(f.fixture.date)}</div><div class="st">شروع نشده</div>`;
+  if(['1H','2H','ET','LIVE','BT','P'].includes(s))return`<div class="sc">${g.home}-${g.away}</div><div class="st live">● زنده ${f.fixture.status.elapsed?fa(f.fixture.status.elapsed)+'′':''}</div>`;
+  if(s=='HT')return`<div class="sc">${g.home}-${g.away}</div><div class="st live">پایان نیمه اول</div>`;
+  if(['FT','AET','PEN'].includes(s))return`<div class="sc">${g.home}-${g.away}</div><div class="st">پایان بازی</div>`;
+  return`<div class="tm">${pTime(f.fixture.date)}</div><div class="st">${{PST:'به تعویق افتاد',CANC:'لغو شد',SUSP:'متوقف'}[s]||s}</div>`;
+}
+function drawList(){
+  if(state.err){$('#list').innerHTML=`<div class="err">⚠️ ${state.err}</div>`;return}
+  let L=state.matches.filter(f=>state.filter=='all'||grp(f)==state.filter);
+  if(!L.length){$('#list').innerHTML='<div class="empty">⚽<br>برای این روز بازی‌ای در این دسته پیدا نشد.</div>';return}
+  L.sort((a,b)=>(trk(a).o||99)-(trk(b).o||99)||a.league.id-b.league.id||new Date(a.fixture.date)-new Date(b.fixture.date));
+  let h='',last=null;
+  L.forEach(f=>{
+    if(f.league.id!=last){last=f.league.id;h+=`<div class="lg">${f.league.logo?`<img src="${f.league.logo}" alt="" onerror="this.outerHTML='🏆'">`:'🏆'}<b>${lgName(f)}</b></div>`}
+    const i=state.matches.indexOf(f),H=f.teams.home,A=f.teams.away;
+    h+=`<div class="m" onclick="openMatch(${i})">${canFollow(f)?`<button class="bell ${follow[f.fixture.id]?'on':''}" onclick="toggleFollowIdx(${i},event)" aria-label="اعلان">🔔</button>`:''}<div class="t">${logo(H.logo,H.name)}<span>${tn(H.name)}</span></div><div class="c">${center(f)}</div><div class="t">${logo(A.logo,A.name)}<span>${tn(A.name)}</span></div></div>`});
+  const nf=L.filter(f=>canFollow(f)&&!follow[f.fixture.id]).length;
+  $('#list').innerHTML=(nf>1?`<div class="fa"><button onclick="followAll()">🔔 اعلان برای همه‌ی ${fa(nf)} بازی این لیست</button></div>`:'')+h;
+}
+
+/* ===== صفحه‌ی جزئیات بازی ===== */
+let cur=null,curTab='pred';
+async function openMatch(i){
+  const f=state.matches[i];cur=null;curFx=f;curTab=(LIVE.includes(f.fixture.status.short)||DONE.includes(f.fixture.status.short))?'ev':'pred';
+  const H=f.teams.home,A=f.teams.away,s=$('#detail');
+  s.classList.add('show');document.body.style.overflow='hidden';
+  s.innerHTML=`<div class="top"><button class="ib" onclick="closeSheet('detail')">➜</button><div class="ttl">${lgName(f)}</div>${canFollow(f)?`<button class="ib bellb ${follow[f.fixture.id]?'on':''}" id="dbell" onclick="toggleFollowDetail()">🔔</button>`:''}</div>
+  <div class="hero"><div class="t">${logo(H.logo,H.name)}<b>${tn(H.name)}</b></div><div class="c" id="hc">${center(f)}</div><div class="t">${logo(A.logo,A.name)}<b>${tn(A.name)}</b></div></div>
+  <div id="dbody"><div class="load"><div class="sp"></div><p>در حال تحلیل بازی…<br><small>آمار تیم‌ها، مصدومان و ترکیب بررسی می‌شود</small></p></div></div>`;
+  try{cur=await loadDetail(f);drawDetail();startDetTimer()}
+  catch(e){$('#dbody').innerHTML=`<div class="err">⚠️ ${e.message}</div>`}
+}
+function closeSheet(id){$('#'+id).classList.remove('show');document.body.style.overflow='';if(id=='detail'){clearInterval(detTimer);curFx=null}}
+function drawDetail(){
+  const T=[['pred','پیش‌بینی'],['ev','رویدادها'],['ana','تحلیل'],['lu','ترکیب'],['inj','مصدومان'],['h2h','رودررو']];
+  $('#dbody').innerHTML=`<div class="tabs">${T.map(([k,n])=>`<button class="tab ${k==curTab?'on':''}" onclick="curTab='${k}';drawDetail()">${n}</button>`).join('')}</div>
+  <div class="pane">${cur.demo?'<div class="banner" style="margin:0 0 10px">🧪 داده‌ی نمایشی</div>':''}${cur.errs&&cur.errs.length?`<div class="err" style="margin:0 0 10px">بخشی از اطلاعات دریافت نشد: ${cur.errs[0]}</div>`:''}${TABS[curTab]()}</div>`;
+}
+const pc=x=>fa(Math.round(x*100))+'٪';
+const TABS={
+pred(){
+  const {fx,p}=cur,hn=tn(fx.teams.home.name),an=tn(fx.teams.away.name);
+  const o=[['برد '+hn,p.H],['مساوی',p.D],['برد '+an,p.A]].sort((x,y)=>y[1]-x[1]);
+  const main=o[0][1]>=0.5?o[0][0]:(o[0][1]+o[1][1]>=0.7?`${o[0][0].replace('برد ','')} یا ${o[1][0]=='مساوی'?'مساوی':o[1][0].replace('برد ','')} (دوشانس)`:o[0][0]);
+  const gl=p.m.o25>0.56?`بیش از ۲.۵ گل (${pc(p.m.o25)})`:p.m.o25<0.44?`کمتر از ۲.۵ گل (${pc(1-p.m.o25)})`:'۲ تا ۳ گل';
+  const bt=p.m.bt>0.55?`بله (${pc(p.m.bt)})`:p.m.bt<0.45?`خیر (${pc(1-p.m.bt)})`:'نامشخص، ۵۰-۵۰';
+  return`<div class="card"><h3>🎯 احتمال نتیجه</h3>
+  <div class="pbar"><div style="width:${p.H*100}%;background:var(--g)">${pc(p.H)}</div><div style="width:${p.D*100}%;background:#94a3b8">${pc(p.D)}</div><div style="width:${p.A*100}%;background:var(--b)">${pc(p.A)}</div></div>
+  <div class="pl"><span>${hn}</span><span>مساوی</span><span>${an}</span></div></div>
+  <div class="card"><h3>💡 پیشنهادهای هوشا</h3><div class="grid2">
+  <div class="tip g"><small>نتیجه‌ی پیشنهادی</small><b>${main}</b></div>
+  <div class="tip g"><small>محتمل‌ترین نتیجه‌ی دقیق</small><b dir="ltr">${fa(p.m.sc[0][0])}</b><small>بعدی: ${p.m.sc.slice(1).map(s=>fa(s[0])).join('، ')}</small></div>
+  <div class="tip b"><small>تعداد گل</small><b>${gl}</b><small>گل مورد انتظار: ${fx1(p.lh+p.la)}</small></div>
+  <div class="tip b"><small>هر دو تیم گل می‌زنند؟</small><b>${bt}</b></div>
+  <div class="tip y"><small>کرنر</small><b>${p.cLine!=null?`بیش از ${fx1(p.cLine)}`:'داده کافی نیست'}</b><small>${p.cTot!=null?`برآورد: ${fx1(p.cTot)} (${tn(fx.teams.home.name)} ${fx1(p.cH)} | ${tn(fx.teams.away.name)} ${fx1(p.cA)})`:''}</small></div>
+  <div class="tip y"><small>کارت زرد</small><b>${p.yLine!=null?`بیش از ${fx1(p.yLine)}`:'داده کافی نیست'}</b><small>${p.yTot!=null?`برآورد: ${fx1(p.yTot)} کارت`:''}</small></div>
+  </div></div>
+  <div class="card"><h3>📊 اطمینان مدل: ${fa(p.conf)}٪</h3><p style="color:var(--mut);font-size:12.5px">منبع: ${p.src}${p.adv?`<br>توصیه‌ی API: ${p.adv}`:''}</p></div>`},
+ana(){
+  const {fx,h,a}=cur,hn=tn(fx.teams.home.name),an=tn(fx.teams.away.name);
+  const R=(l,x,y,d=1)=>x==null&&y==null?'':`<div class="row"><span>${x!=null?fx1(x,d):'-'}</span><span>${l}</span><span>${y!=null?fx1(y,d):'-'}</span></div>`;
+  const F=o=>`<div class="fm">${o.form.slice(0,5).map(x=>`<i class="${x}">${{W:'ب',D:'م',L:'ش'}[x]}</i>`).join('')||'-'}</div>`;
+  return analysis(cur).map(([t,x])=>`<div class="card"><h3>${t}</h3><p>${x}</p></div>`).join('')+
+  `<div class="card"><h3>📈 مقایسه‌ی آماری (میانگین ${fa(Math.max(h.n,a.n))} بازی اخیر)</h3>
+  <div class="row"><b>${hn}</b><span></span><b>${an}</b></div>
+  <div class="row">${F(h)}<span>فرم (جدید ← قدیم)</span>${F(a)}</div>
+  ${R('گل زده',h.gf,a.gf)}${R('گل خورده',h.ga,a.ga)}${R('کرنر به نفع',h.cf,a.cf)}${R('کرنر علیه',h.ca,a.ca)}${R('کارت زرد',h.yc,a.yc)}${R('شوت در چارچوب',h.sot,a.sot)}${R('مالکیت توپ ٪',h.poss,a.poss,0)}${R('خطا',h.fouls,a.fouls)}
+  ${h.cs!=null?`<div class="row"><span>${pc(h.cs)}</span><span>بازی بدون گل خورده</span><span>${pc(a.cs)}</span></div>`:''}</div>`},
+lu(){
+  const {fx,lu}=cur;
+  const side=(t,l)=>{
+    if(!l)return`<div class="card"><h3>${tn(t.name)}</h3><p style="color:var(--mut)">ترکیب این تیم در دسترس نیست.</p></div>`;
+    const rows={};l.xi.forEach(p=>{const g=(p.grid||'').split(':');const r=g[0]||({G:1,D:2,M:3,F:4}[p.pos]||3);(rows[r]=rows[r]||[]).push({...p,c:+g[1]||0})});
+    const body=Object.keys(rows).sort((x,y)=>y-x).map(r=>`<div class="prow">${rows[r].sort((x,y)=>x.c-y.c).map(p=>`<div class="pp ${p.out?'out':p.sub?'sub':''}"><div class="n">${p.number||''}</div><span class="nm">${p.name}</span>${p.sub?`<small style="color:#fde68a">جایگزین ${p.rep}</small>`:''}${p.out?'<small style="color:#fecaca">غایب</small>':''}</div>`).join('')}</div>`).join('');
+    return`<div class="card" style="padding:10px 0 0"><h3 class="sm" style="padding:0 12px;display:flex;align-items:center;gap:8px">${logo(t.logo,t.name)}<span>${tn(t.name)} · ${l.formation||''} · <span style="color:${l.official?'var(--g)':'var(--y)'}">${l.official?'ترکیب رسمی':'ترکیب احتمالی'}</span></span></h3><div class="pitch" style="margin:0;border-radius:0 0 14px 14px">${body}</div></div>`};
+  return`<p style="color:var(--mut);font-size:12.5px">ترکیب رسمی معمولاً ۴۰ تا ۷۵ دقیقه قبل از بازی منتشر می‌شود. تا آن زمان، ترکیب احتمالی از روی آخرین بازی تیم و با حذف مصدومان/محرومان ساخته می‌شود (🟡 جایگزین، 🔴 غایب بدون جایگزین).</p>`+side(fx.teams.home,lu.home)+side(fx.teams.away,lu.away)},
+inj(){
+  const {fx,inj}=cur;
+  const blk=t=>{const l=inj.filter(x=>x.tid==t.id);return`<div class="card"><h3 class="sm" style="display:flex;align-items:center;gap:8px">${logo(t.logo,t.name)}<span>${tn(t.name)}</span></h3>${l.length?l.map(x=>`<div class="inj">${x.photo?`<img src="${x.photo}" alt="">`:'<img alt="">'}<div style="flex:1"><b>${x.name}</b><br><small style="color:var(--mut)">${x.reason||''}</small></div><span class="bd ${/susp/i.test(x.type)?'s':''}">${/susp/i.test(x.type)?'محروم':'مصدوم'}</span></div>`).join(''):'<p style="color:var(--mut)">غایب یا مصدومی ثبت نشده است.</p>'}</div>`};
+  return blk(fx.teams.home)+blk(fx.teams.away)},
+h2h(){
+  const {h2h}=cur;
+  if(!h2h.length)return'<div class="empty">سابقه‌ی رودررو پیدا نشد.</div>';
+  return`<div class="card"><h3>آخرین دیدارها</h3>${h2h.map(m=>`<div class="row" style="grid-template-columns:1fr 70px 1fr"><span class="sm tl">${logo(m.hl,m.hn)}<span>${tn(m.hn)}</span></span><b dir="ltr">${m.gh??'-'} - ${m.ga??'-'}</b><span class="sm tl">${logo(m.al,m.an)}<span>${tn(m.an)}</span></span></div><div class="st" style="text-align:center">${pDate(m.date.slice(0,10),{year:'numeric',month:'long',day:'numeric'})}</div>`).join('')}</div>`}
+};
+
+/* ===== تنظیمات ===== */
+function openSettings(){
+  const s=$('#settings'),rem=localStorage.getItem('fb_rem');
+  s.innerHTML=`<div class="top"><button class="ib" onclick="closeSheet('settings')">➜</button><div class="ttl">تنظیمات</div></div><div class="pane">
+  <div class="card"><h3>🔑 کلید API-Football</h3>
+  <p style="color:var(--mut);font-size:12.5px">ثبت‌نام در dashboard.api-football.com ← کپی کردن API Key ← چسباندن اینجا. بدون کلید، اپ در حالت نمایشی کار می‌کند.</p>
+  <input class="k" id="kin" placeholder="API key" value="${localStorage.getItem('fb_key')||''}">
+  <button class="btn" onclick="saveKey()">ذخیره</button> <button class="btn o" onclick="localStorage.removeItem('fb_key');prune();closeSheet('settings');loadList()">حذف کلید (حالت نمایشی)</button>
+  ${rem?`<p style="margin-top:10px">درخواست‌های باقی‌مانده‌ی امروز: <b>${fa(rem)}</b></p>`:''}</div>
+  <div class="card"><h3>ℹ️ درباره‌ی مصرف درخواست</h3><p style="color:var(--mut);font-size:12.5px">لیست بازی‌های هر روز ۱ درخواست و تحلیل کامل هر بازی حدود ۷ درخواست مصرف می‌کند. نتیجه‌ها ذخیره می‌شوند تا دوباره مصرف نشوند. پلن رایگان ۱۰۰ درخواست در روز دارد و فصل جاری را پوشش نمی‌دهد؛ برای داده‌ی روز پلن Pro لازم است.</p>
+  <button class="btn o" onclick="prune();alert('حافظه‌ی موقت پاک شد');">پاک کردن حافظه‌ی موقت</button></div></div>`;
+  s.classList.add('show');
+}
+function saveKey(){const k=$('#kin').value.trim();if(k)localStorage.setItem('fb_key',k);else localStorage.removeItem('fb_key');prune();closeSheet('settings');loadList()}
+
+/* ===== دنبال‌کردن بازی‌ها و اعلان‌ها (شروع، گل، کارت، پایان) ===== */
+const LIVE=['1H','2H','ET','LIVE','BT','P','HT'],DONE=['FT','AET','PEN','CANC','ABD','AWD','WO'];
+const NP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let follow=ld('fb_follow',{}),seen=ld('fb_seen',{}),timers={},detTimer=null,polling=false,curFx=null;
+const cfg=()=>Object.assign({start:true,goal:true,card:true,end:true,lead:10},ld('fb_cfg',{}));
+const nid=(id,k)=>(id%200000)*10+k;
+const canFollow=f=>!DONE.includes(f.fixture.status.short)&&f.fixture.status.short!='PST';
+const needs=f=>{const s=f.fixture.status.short,t=new Date(f.fixture.date).getTime();return LIVE.includes(s)||(s=='NS'&&Date.now()>=t&&Date.now()<t+3*36e5)};
+const saveF=()=>{sv('fb_follow',follow);sv('fb_seen',seen);badge()};
+function badge(){const n=Object.keys(follow).length,b=$('#nbadge');if(b){b.textContent=n?fa(n):'';b.style.display=n?'flex':'none'}}
+
+function toast(t,b){
+  const w=$('#toasts');if(!w)return;
+  const d=document.createElement('div');d.className='toast';
+  const x=document.createElement('b');x.textContent=t;d.appendChild(x);
+  if(b){const y=document.createElement('span');y.textContent=b;d.appendChild(y)}
+  w.appendChild(d);setTimeout(()=>d.classList.add('go'),20);
+  const rm=()=>{d.classList.remove('go');setTimeout(()=>d.remove(),400)};
+  setTimeout(rm,6500);d.onclick=rm;
+}
+async function askPerm(){
+  const n=NP();
+  try{
+    if(n){const r=await n.requestPermissions();return r.display=='granted'}
+    if('Notification' in window){if(Notification.permission=='granted')return true;if(Notification.permission!='denied')return(await Notification.requestPermission())=='granted'}
+  }catch(e){}
+  return false;
+}
+async function notify(title,body,id){
+  toast(title,body);
+  try{if(navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}
+  const n=NP();
+  if(n){try{await n.schedule({notifications:[{id:id||(Date.now()%1000000000),title,body,channelId:'live',schedule:{at:new Date(Date.now()+400)}}]})}catch(e){}return}
+  if('Notification' in window&&Notification.permission=='granted'){try{new Notification(title,{body})}catch(e){}}
+}
+function ensureChannel(){const n=NP();if(n&&n.createChannel)n.createChannel({id:'live',name:'نتایج زنده',description:'شروع بازی، گل و کارت',importance:4,visibility:1,vibration:true}).catch(()=>{})}
+
+/* اعلان شروع بازی: روی اندروید با اپ بسته هم می‌آید (زمان‌بندی محلی)؛ در مرورگر فقط تا وقتی صفحه باز است */
+async function cancelStart(id){
+  clearTimeout(timers[id]);const n=NP();
+  if(n)try{await n.cancel({notifications:[{id:nid(id,1)}]})}catch(e){}
+}
+async function scheduleStart(id){
+  const f=follow[id],c=cfg();if(!f)return;
+  await cancelStart(id);if(!c.start)return;
+  const at=new Date(new Date(f.date).getTime()-c.lead*6e4);if(at<=Date.now())return;
+  const title='⚽ شروع بازی',body=`${tn(f.hn)} - ${tn(f.an)} · ${f.lg}`+(c.lead?`\n${fa(c.lead)} دقیقه‌ی دیگر شروع می‌شود`:'\nهمین حالا شروع شد'),n=NP();
+  if(n){try{await n.schedule({notifications:[{id:nid(id,1),title,body,channelId:'live',schedule:{at,allowWhileIdle:true}}]})}catch(e){}}
+  else{const ms=at-Date.now();if(ms<2e9)timers[id]=setTimeout(()=>notify(title,body),ms)}
+}
+function rescheduleAll(){
+  const old=Date.now()-6*36e5;
+  Object.keys(follow).forEach(id=>{if(new Date(follow[id].date).getTime()<old){delete follow[id];delete seen[id]}else scheduleStart(id)});
+  saveF();
+}
+
+async function setFollow(f,on,quiet){
+  const id=f.fixture.id;
+  if(on){
+    const ok=await askPerm();
+    follow[id]={date:f.fixture.date,hn:f.teams.home.name,an:f.teams.away.name,lg:lgName(f),hl:f.teams.home.logo,al:f.teams.away.logo};
+    seen[id]=f.fixture.status.short=='NS'?{ev:[],sc:'0-0',st:'NS'}:{ev:null};
+    await scheduleStart(id);
+    if(!quiet){ok?toast('🔔 اعلان فعال شد',`${tn(f.teams.home.name)} - ${tn(f.teams.away.name)}`):toast('اجازه‌ی اعلان داده نشد','اعلان‌ها فقط وقتی اپ باز است داخل خود اپ نشان داده می‌شوند. برای اعلان بیرون از اپ، اجازه را در تنظیمات گوشی فعال کن.')}
+  }else{delete follow[id];delete seen[id];cancelStart(id)}
+  saveF();
+}
+async function toggleFollowIdx(i,e){e.stopPropagation();const f=state.matches[i];await setFollow(f,!follow[f.fixture.id]);drawList();poll()}
+async function toggleFollowDetail(){const f=curFx;await setFollow(f,!follow[f.fixture.id]);const b=$('#dbell');if(b)b.classList.toggle('on',!!follow[f.fixture.id]);drawList();poll()}
+async function followAll(){
+  const L=state.matches.filter(f=>(state.filter=='all'||grp(f)==state.filter)&&canFollow(f)&&!follow[f.fixture.id]);
+  for(const f of L)await setFollow(f,true,true);
+  toast('🔔 اعلان فعال شد',`برای ${fa(L.length)} بازی`);drawList();poll();
+}
+
+/* ===== بررسی زنده‌ی بازی‌های دنبال‌شده ===== */
+const evKey=e=>[e.time.elapsed,e.time.extra||0,e.type,e.detail,(e.player&&(e.player.id||e.player.name))||''].join('|');
+const mn=e=>fa(e.time.elapsed+(e.time.extra?'+'+e.time.extra:''));
+function handleFx(f){
+  const id=f.fixture.id;if(!follow[id])return;
+  const st=f.fixture.status.short,gh=f.goals.home??0,ga=f.goals.away??0,sc=gh+'-'+ga;
+  const S=seen[id]||(seen[id]={ev:null}),cf=cfg();
+  const hn=tn(f.teams.home.name),an=tn(f.teams.away.name),line=`${hn} ${fa(gh)} - ${fa(ga)} ${an}`;
+  const evs=(f.events||[]).filter(e=>e.type=='Goal'||e.type=='Card'),keys=evs.map(evKey);
+  if(S.ev==null){S.ev=keys;S.sc=sc;S.st=st;if(DONE.includes(st))S.done=1;saveF();return}   // اولین بررسی: فقط نقطه‌ی شروع، بدون اعلان
+  let newGoal=0;
+  evs.forEach((e,i)=>{
+    if(S.ev.includes(keys[i]))return;
+    const p=(e.player&&e.player.name)||'',m=mn(e),team=tn(e.team.name),d=e.detail||'';
+    if(e.type=='Goal'){
+      if(/missed/i.test(d)){if(cf.goal)notify('❌ پنالتی از دست رفت',`${p} (${team}) · دقیقه ${m}`);return}
+      newGoal++;
+      if(S.gen>0){S.gen--;return}
+      const og=/own/i.test(d);
+      if(cf.goal)notify(og?'⚽ گل به خودی':`⚽ گل برای ${team}!`,`${line}\n${p}${!og&&/pen/i.test(d)?' (پنالتی)':''} · دقیقه ${m}`);
+    }else if(cf.card){
+      const sec=/second/i.test(d),red=sec||/red/i.test(d);
+      notify(sec?'🟥 کارت زرد دوم و اخراج':red?'🟥 کارت قرمز':'🟨 کارت زرد',`${p} (${team}) · دقیقه ${m}\n${line}`);
+    }
+  });
+  // اگر نتیجه عوض شد ولی رویدادش هنوز نیامده، بعد از دو بررسی اعلان کلی می‌دهیم
+  const tot=gh+ga,prev=(S.sc||'0-0').split('-').reduce((a,b)=>+a+ +b,0);
+  if(tot>prev+newGoal){S.pend=(S.pend||0)+1;if(S.pend>=2){if(cf.goal)notify('⚽ گل!',line);S.gen=(S.gen||0)+(tot-prev-newGoal);S.pend=0;S.sc=sc}}
+  else{S.pend=0;S.sc=sc}
+  if(DONE.includes(st)&&!S.done){S.done=1;if(cf.end&&!['CANC','ABD'].includes(st))notify('🏁 پایان بازی',line)}
+  S.ev=[...new Set([...S.ev,...keys])];S.st=st;saveF();
+}
+async function poll(){
+  if(polling||isDemo())return;
+  const now=Date.now(),ids=Object.keys(follow).filter(id=>{const t=new Date(follow[id].date).getTime();return now>t-15*6e4&&now<t+4*36e5&&!(seen[id]&&seen[id].done)});
+  if(!ids.length)return;
+  polling=true;let err=null;
+  try{for(let i=0;i<ids.length;i+=20){const r=await api('/fixtures',{ids:ids.slice(i,i+20).join('-')},0);r.forEach(handleFx)}}catch(e){err=e.message}
+  polling=false;sv('fb_poll',{t:Date.now(),e:err});
+}
+async function refreshDetail(){
+  if(!cur||!curFx||isDemo())return;
+  try{
+    const r=await api('/fixtures',{id:curFx.fixture.id},30),n=r&&r[0];if(!n)return;
+    const changed=(cur.ev||[]).length!=(n.events||[]).length||curFx.goals.home!=n.goals.home||curFx.goals.away!=n.goals.away;
+    cur.ev=n.events||cur.ev;
+    [curFx,cur.fx].forEach(x=>{x.goals=n.goals;x.fixture.status=n.fixture.status});
+    const hc=$('#hc');if(hc)hc.innerHTML=center(curFx);
+    if(changed&&curTab=='ev')drawDetail();
+  }catch(e){}
+}
+function startDetTimer(){clearInterval(detTimer);detTimer=setInterval(()=>{if(curFx&&needs(curFx))refreshDetail()},45000);if(curFx&&needs(curFx))refreshDetail()}
+async function liveTick(){
+  await poll();
+  if(isDemo())return;
+  const det=$('#detail').classList.contains('show');
+  if(!det&&!document.hidden&&state.date==tehranDate()&&state.matches.some(needs)){
+    try{const all=await api('/fixtures',{date:state.date,timezone:'Asia/Tehran'},50);state.matches=all.filter(f=>trk(f));drawList()}catch(e){}
+  }
+}
+/* ===== تب رویدادها (گل و کارت) ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+TABS.ev=function(){
+  const {fx,ev}=cur,H=fx.teams.home,A=fx.teams.away,st=fx.fixture.status.short;
+  if(st=='NS'||st=='TBD')return'<div class="empty">⏱️<br>بازی هنوز شروع نشده است.<br><small>برای دریافت اعلان شروع، گل و کارت، دکمه‌ی 🔔 را بزن.</small></div>';
+  const L=(ev||[]).filter(e=>['Goal','Card','subst'].includes(e.type)).sort((a,b)=>(b.time.elapsed+(b.time.extra||0)/100)-(a.time.elapsed+(a.time.extra||0)/100));
+  const isR=e=>e.type=='Card'&&/red|second/i.test(e.detail),isY=e=>e.type=='Card'&&/yellow/i.test(e.detail)&&!/second/i.test(e.detail);
+  const n=(t,fn)=>fa(L.filter(e=>e.team.id==t.id&&fn(e)).length);
+  const cell=e=>{
+    const p=(e.player&&e.player.name)||'',d=e.detail||'';let ic,t=p,s='';
+    if(e.type=='Goal'){const ms=/missed/i.test(d),og=/own/i.test(d),pn=/pen/i.test(d);ic=ms?'❌':'⚽';s=ms?'پنالتی از دست رفت':og?'گل به خودی':pn?'پنالتی':(e.assist&&e.assist.name?'پاس گل: '+e.assist.name:'')}
+    else if(e.type=='Card'){ic=isR(e)?'🟥':'🟨';s=/second/i.test(d)?'کارت زرد دوم':isR(e)?'کارت قرمز':'کارت زرد'}
+    else{ic='🔄';t=(e.assist&&e.assist.name)||'';s='خروج: '+p}
+    return`<div class="ev ${e.type=='subst'?'sb':''}"><span class="ei">${ic}</span><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span></div>`};
+  const rows=L.map(e=>{const away=e.team.id==A.id;return`<div class="evr"><div class="eh">${away?'':cell(e)}</div><div class="emin">${mn(e)}′</div><div class="ea">${away?cell(e):''}</div></div>`}).join('');
+  return`<div class="card"><h3>خلاصه</h3>
+  <div class="row"><span>${fa(fx.goals.home??0)}</span><span>⚽ گل</span><span>${fa(fx.goals.away??0)}</span></div>
+  <div class="row"><span>${n(H,isY)}</span><span>🟨 کارت زرد</span><span>${n(A,isY)}</span></div>
+  <div class="row"><span>${n(H,isR)}</span><span>🟥 کارت قرمز</span><span>${n(A,isR)}</span></div></div>
+  <div class="card"><h3>گل‌ها و کارت‌ها${needs(fx)?' <small style="color:var(--r)">● زنده</small>':''}</h3>${rows||'<p style="color:var(--mut)">تا این لحظه رویدادی ثبت نشده است. (برای بعضی لیگ‌ها داده‌ی رویداد وجود ندارد.)</p>'}</div>
+  ${needs(fx)?'<div class="note">تا وقتی این صفحه باز است، هر ۴۵ ثانیه به‌روز می‌شود.</div>':''}`};
+
+/* ===== رویدادهای نمایشی ===== */
+function demoEvents(fx){
+  const g=fx.goals;if(g.home==null)return[];
+  const R=rng(fx.fixture.id*31+5),H=fx.teams.home,A=fx.teams.away,P=['Silva','Kane','Torres','Rossi','Mendes','Haas','Diaz','Neri','Park','Lopes'];
+  const L=[],pk=()=>P[Math.floor(R()*P.length)],mi=mx=>1+Math.floor(R()*mx);
+  const add=(t,type,detail,mx)=>L.push({time:{elapsed:mi(mx),extra:null},team:{id:t.id,name:t.name},player:{id:1,name:pk()},assist:{id:null,name:type=='Goal'&&R()>.4?pk():null},type,detail});
+  const mx=fx.fixture.status.short=='FT'?90:67;
+  for(let i=0;i<g.home;i++)add(H,'Goal','Normal Goal',mx);
+  for(let i=0;i<g.away;i++)add(A,'Goal','Normal Goal',mx);
+  for(let i=0;i<4;i++)add(R()>.5?H:A,'Card','Yellow Card',mx);
+  if(fx.fixture.id%2)add(A,'Card','Red Card',mx);
+  return L.sort((a,b)=>a.time.elapsed-b.time.elapsed);
+}
+
+/* ===== صفحه‌ی اعلان‌ها ===== */
+function setCfg(k,v){const c=cfg();c[k]=v;sv('fb_cfg',c);if(k=='start'||k=='lead')rescheduleAll()}
+function unfollow(id){delete follow[id];delete seen[id];cancelStart(+id);saveF();openNotif();drawList()}
+async function testNotif(){
+  await askPerm();
+  notify('⚽ گل برای آرسنال!','آرسنال ۱ - ۰ لیورپول\nساکا · دقیقه ۲۳\n(اعلان آزمایشی)');
+  setTimeout(()=>notify('🟨 کارت زرد','فن‌دایک (لیورپول) · دقیقه ۴۱\n(اعلان آزمایشی)'),1800);
+  setTimeout(()=>notify('🟥 کارت قرمز','رایس (آرسنال) · دقیقه ۷۸\n(اعلان آزمایشی)'),3600);
+}
+async function openNotif(){
+  const s=$('#notif'),c=cfg();let perm='unsupported';
+  try{const n=NP();if(n)perm=(await n.checkPermissions()).display;else if('Notification' in window)perm=Notification.permission}catch(e){}
+  const pt={granted:'✅ فعال است',denied:'⛔ مسدود است؛ از تنظیمات گوشی باز کن',unsupported:'در این مرورگر پشتیبانی نمی‌شود'}[perm]||'⚪ هنوز اجازه نداده‌ای';
+  const opt=(k,t)=>`<label class="opt"><span>${t}</span><input type="checkbox" ${c[k]?'checked':''} onchange="setCfg('${k}',this.checked)"></label>`;
+  const F=Object.keys(follow).sort((a,b)=>new Date(follow[a].date)-new Date(follow[b].date)),lp=ld('fb_poll',null);
+  s.innerHTML=`<div class="top"><button class="ib" onclick="closeSheet('notif')">➜</button><div class="ttl">اعلان‌ها</div></div><div class="pane">
+  <div class="card"><h3>🔔 وضعیت اجازه‌ی اعلان</h3><p>${pt}</p>${perm=='granted'?'':'<button class="btn" onclick="askPerm().then(openNotif)">فعال‌سازی اجازه</button>'}</div>
+  <div class="card"><h3>چه اعلان‌هایی بیاید؟</h3>
+  ${opt('start','⚽ شروع بازی')}
+  <label class="opt"><span>زمان اعلان شروع</span><select class="sel" onchange="setCfg('lead',+this.value)">${[0,5,10,15,30].map(x=>`<option value="${x}" ${c.lead==x?'selected':''}>${x?fa(x)+' دقیقه قبل':'لحظه‌ی شروع'}</option>`).join('')}</select></label>
+  ${opt('goal','🥅 گل')}${opt('card','🟨🟥 کارت زرد و قرمز')}${opt('end','🏁 پایان بازی')}
+  <button class="btn o" onclick="testNotif()">ارسال اعلان آزمایشی</button></div>
+  <div class="card"><h3>بازی‌های دنبال‌شده (${fa(F.length)})</h3>${F.length?F.map(id=>{const f=follow[id],d=tehranDate(new Date(f.date));return`<div class="inj"><div style="flex:1"><b>${esc(tn(f.hn))} - ${esc(tn(f.an))}</b><br><small style="color:var(--mut)">${esc(f.lg)} · ${pDate(d,{day:'numeric',month:'long'})} · ${pTime(f.date)}</small></div><button class="ib" style="width:34px;height:34px" onclick="unfollow(${id})">✕</button></div>`}).join(''):'<p style="color:var(--mut)">با زدن 🔔 کنار هر بازی، آن بازی را دنبال می‌کنی.</p>'}</div>
+  <div class="card"><h3>ℹ️ نکته‌ها</h3><p style="color:var(--mut);font-size:12.5px">اعلان شروع بازی با زمان‌بندی روی خود گوشی ساخته می‌شود و حتی وقتی اپ بسته است هم می‌آید. گل و کارت را اپ هر ۶۰ ثانیه از سرور می‌پرسد و فقط وقتی اپ باز است کار می‌کند؛ هر بار ۱ درخواست API مصرف می‌شود (تا ۲۰ بازی همزمان در همان یک درخواست).${lp?`<br>آخرین بررسی: ${pTime(new Date(lp.t).toISOString())}${lp.e?' · خطا: '+esc(lp.e):''}`:''}</p></div></div>`;
+  s.classList.add('show');
+}
+/* ===== شروع ===== */
+$('#bSet').onclick=openSettings;
+$('#bNot').onclick=openNotif;
+$('#bRef').onclick=()=>{prune();loadList()};
+state.date=tehranDate();drawDates();drawChips();loadList();
+badge();ensureChannel();rescheduleAll();
+setInterval(liveTick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+liveTick();
+</script>
+</body>
+</html>
